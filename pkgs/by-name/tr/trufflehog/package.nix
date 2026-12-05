@@ -3,7 +3,6 @@
   fetchFromGitHub,
   buildGoModule,
   versionCheckHook,
-  makeWrapper,
 }:
 
 buildGoModule (finalAttrs: {
@@ -19,7 +18,7 @@ buildGoModule (finalAttrs: {
 
   vendorHash = "sha256-B4ocfZFvRQIy3+Ve301HIbUFPSxdzvp+t/lSALc6gUU=";
 
-  nativeBuildInputs = [ makeWrapper ];
+  patches = [ ./disable-self-update.patch ];
 
   proxyVendor = true;
 
@@ -36,11 +35,19 @@ buildGoModule (finalAttrs: {
 
   postInstall = ''
     rm $out/bin/{generate,snifftest}
-
-    wrapProgram $out/bin/trufflehog --add-flags --no-update
   '';
 
   doInstallCheck = true;
+
+  postInstallCheck = ''
+    printf 'benign fixture\n' > "$TMPDIR/trufflehog-fixture.txt"
+    scanFixture() {
+      "$out/bin/trufflehog" filesystem "$TMPDIR/trufflehog-fixture.txt" \
+        --no-verification --fail-on-scan-errors "$@"
+    }
+    scanFixture
+    scanFixture --no-update
+  '';
 
   meta = {
     description = "Find credentials all over the place";

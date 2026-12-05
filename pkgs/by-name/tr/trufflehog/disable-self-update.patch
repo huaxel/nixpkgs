@@ -1,0 +1,12 @@
+--- a/pkg/updater/updater.go
++++ b/pkg/updater/updater.go
+@@ -20,7 +20,8 @@
+ )
+ 
+ func Fetcher(cmd string, tui bool) fetcher.Interface {
+-	return &OSS{Cmd: cmd, TUI: tui}
++	// A nil fetcher disables self-updates; Nixpkgs manages upgrades.
++	return nil
+ }
+ 
+ type OSS struct {
